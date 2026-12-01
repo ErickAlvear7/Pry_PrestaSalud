@@ -486,6 +486,11 @@
                                                             runat="server"
                                                             GroupName="EstadoAuditoria"
                                                             Text=" RECHAZADO" />
+                                                        &nbsp;&nbsp;&nbsp;&nbsp;
+                                                        <asp:RadioButton ID="RdbRechazadoApelable"
+                                                            runat="server"
+                                                            GroupName="EstadoAuditoria"
+                                                            Text=" RECHAZADO APELABLE" />
                                                     </div>
                                                 </div>
                                                 <%--  <div class="row"
@@ -527,8 +532,7 @@
                                                         </asp:Label>
                                                     </div>
                                                 </div>
-                                                <div class="row"
-                                                    style="margin-bottom: 10px;">
+                                                <div class="row" runat="server" visible="false" style="margin-bottom: 10px;">
                                                     <div class="col-sm-2">
                                                         <strong>Adjunto:</strong>
                                                     </div>

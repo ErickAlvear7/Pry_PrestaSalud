@@ -451,6 +451,11 @@
 </head>
 <body>
     <form id="form1" runat="server">
+        <asp:Panel ID="PnlContextoOrden" runat="server" Visible="false" CssClass="alert alert-info" Style="margin: 12px;">
+            <strong>
+                <asp:Label ID="LblContextoOrden" runat="server" /></strong>
+            <asp:Literal ID="LitExamenesOrden" runat="server" Visible="false" />
+        </asp:Panel>
         <div class="panel panel-primary">
             <div class="panel-heading">
                 <asp:Label ID="lbltitulo" runat="server"></asp:Label>
@@ -641,7 +646,7 @@
                                             <td></td>
                                             <td colspan="4">
 
-                                                <asp:GridView ID="grdvTitulares" runat="server" AutoGenerateColumns="False" CssClass="table table-condensed table-bordered table-hover table-responsive" DataKeyNames="TituCodigo,BeneCodigo,CodTipo,CodParentesco" ShowHeaderWhenEmpty="True" Width="100%" TabIndex="4">
+                                                <asp:GridView ID="grdvTitulares" runat="server" AutoGenerateColumns="False" CssClass="table table-condensed table-bordered table-hover table-responsive" DataKeyNames="TituCodigo,BeneCodigo,CodTipo,CodParentesco" ShowHeaderWhenEmpty="True" Width="100%" TabIndex="4" OnRowDataBound="grdvTitulares_OrdenRowDataBound">
                                                     <AlternatingRowStyle BackColor="White" ForeColor="#284775" />
                                                     <Columns>
                                                         <asp:BoundField DataField="Tipo" HeaderText="Tipo" />

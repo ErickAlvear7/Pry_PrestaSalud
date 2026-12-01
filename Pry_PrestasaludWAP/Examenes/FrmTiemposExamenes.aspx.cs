@@ -223,12 +223,12 @@ namespace Pry_PrestasaludWAP.Examenes
         }
         private void EscribirReporteExcel(System.IO.Packaging.PackagePart hoja, DataTable datos)
         {
-            string[] campos = { "Solicitud", "Documento", "Paciente", "Estado", "FechaSolicitud",
+            string[] campos = { "FechaSolicitud", "Documento", "Paciente", "Ciudad", "Prestador",
                 "FechaRegistroAgenda", "SegundosAgenda", "SituacionAgenda",
                 "FechaEnvio", "SegundosResultados", "SituacionResultados",
                 "CierreAuditoriaExportar", "SegundosAuditoria", "SituacionAuditoria", "TotalAuditados", "TotalEnviados",
                 "FechaInicioCliente", "CierreClienteExportar", "SegundosCliente", "SituacionCliente", "TotalInformados", "TotalRechazados", "FechaConsulta" };
-            string[] titulos = { "Solicitud", "Documento titular", "Titular", "Estado solicitud", "Solicitud enviada / Inicio agendamiento",
+            string[] titulos = { "Solicitud creada", "Documento titular", "Titular", "Ciudad", "Prestador",
                 "Agendado el / Inicio resultados", "Tiempo agendamiento (lun-vie)", "Situación agendamiento",
                 "Resultados enviados / Inicio auditoría", "Tiempo resultados", "Situación resultados",
                 "Auditoría completada", "Tiempo auditoría", "Situación auditoría", "Pacientes auditados", "Resultados enviados",

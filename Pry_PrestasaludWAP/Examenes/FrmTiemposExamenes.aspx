@@ -136,11 +136,14 @@
                     <ContentTemplate>
                         <div class="filtros">
                             <div>
-                                <label for="TxtDesde">Solicitud desde</label><asp:TextBox ID="TxtDesde" runat="server" TextMode="Date" CssClass="form-control" /></div>
+                                <label for="TxtDesde">Solicitud desde</label><asp:TextBox ID="TxtDesde" runat="server" TextMode="Date" CssClass="form-control" />
+                            </div>
                             <div>
-                                <label for="TxtHasta">Solicitud hasta</label><asp:TextBox ID="TxtHasta" runat="server" TextMode="Date" CssClass="form-control" /></div>
+                                <label for="TxtHasta">Solicitud hasta</label><asp:TextBox ID="TxtHasta" runat="server" TextMode="Date" CssClass="form-control" />
+                            </div>
                             <div>
-                                <label for="TxtDocumento">Documento del titular</label><asp:TextBox ID="TxtDocumento" runat="server" MaxLength="20" CssClass="form-control" /></div>
+                                <label for="TxtDocumento">Documento del titular</label><asp:TextBox ID="TxtDocumento" runat="server" MaxLength="20" CssClass="form-control" />
+                            </div>
                             <div>
                                 <label for="DdlEstado">Estado</label><asp:DropDownList ID="DdlEstado" runat="server" CssClass="form-control">
                                     <asp:ListItem Value="">Todos</asp:ListItem>
@@ -158,18 +161,19 @@
                         </div>
                         <asp:Label ID="LblError" runat="server" ForeColor="Red" EnableViewState="false" />
                         <div class="nota">
-                            <asp:Label ID="LblActualizacion" runat="server" /></div>
+                            <asp:Label ID="LblActualizacion" runat="server" />
+                        </div>
                         <div class="tabla">
                             <asp:GridView ID="GrdvTiempos" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered table-striped"
                                 AllowPaging="true" PageSize="3" OnPageIndexChanging="GrdvTiempos_PageIndexChanging" EmptyDataText="No hay solicitudes para los filtros seleccionados.">
                                 <PagerSettings Mode="NumericFirstLast" FirstPageText="Primera" LastPageText="Última" PageButtonCount="5" />
                                 <PagerStyle CssClass="paginacion" HorizontalAlign="Center" />
                                 <Columns>
-                                    <asp:BoundField DataField="Solicitud" HeaderText="Solicitud" />
+                                    <asp:BoundField DataField="FechaSolicitud" HeaderText="Solicitud creada" DataFormatString="{0:dd/MM/yyyy HH:mm:ss}" />
                                     <asp:BoundField DataField="Documento" HeaderText="Documento" />
                                     <asp:BoundField DataField="Paciente" HeaderText="Titular" />
-                                    <asp:BoundField DataField="Estado" HeaderText="Estado actual" />
-                                    <asp:BoundField DataField="FechaSolicitud" HeaderText="Solicitud creada" DataFormatString="{0:dd/MM/yyyy HH:mm:ss}" />
+                                    <asp:BoundField DataField="Ciudad" HeaderText="Ciudad" />
+                                    <asp:BoundField DataField="Prestador" HeaderText="Prestador" />
                                     <asp:TemplateField HeaderText="1. Agendamiento">
                                         <ItemTemplate>
                                             <%# BloqueEtapa(Container.DataItem, "Agenda") %>
@@ -202,4 +206,3 @@
     </form>
 </body>
 </html>
-

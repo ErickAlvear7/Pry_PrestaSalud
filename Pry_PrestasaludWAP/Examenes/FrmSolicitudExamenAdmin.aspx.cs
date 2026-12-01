@@ -15,6 +15,22 @@ namespace Pry_PrestasaludWAP.Examenes
         string codigoexso = "", codigopers = "", numdocumento = "", estado = "";
         #endregion
 
+        private void MostrarErrorListado(Exception error)
+        {
+            bool desactivado = false;
+            for (Exception actual = error; actual != null; actual = actual.InnerException)
+            {
+                var sql = actual as System.Data.SqlClient.SqlException;
+                if (sql != null) foreach (System.Data.SqlClient.SqlError detalle in sql.Errors)
+                        if (detalle.Number == 50000 && detalle.State == 51 && detalle.Message == "Usuario desactivado.") desactivado = true;
+            }
+            System.Diagnostics.Trace.TraceError("Error al consultar solicitudes: {0}", error);
+            Lblerror.Text = desactivado ? "Usuario desactivado" :
+                "No se pudo completar la operación. Intente nuevamente o consulte al administrador.";
+            GrdvDatos.DataSource = null;
+            GrdvDatos.DataBind();
+        }
+
         #region Load
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -32,7 +48,7 @@ namespace Pry_PrestasaludWAP.Examenes
             }
             catch (Exception ex)
             {
-                Lblerror.Text = ex.ToString();
+                MostrarErrorListado(ex);
             }
         }
         #endregion
@@ -47,6 +63,10 @@ namespace Pry_PrestasaludWAP.Examenes
             dts = new Conexion(2, "").funConsultarSqls("sp_ConsultaDatos", objparam);//comentado sp traer solo solicitados
             if (dts == null || dts.Tables.Count == 0) throw new InvalidOperationException("No se obtuvo el listado de solicitudes.");
             DataTable datos = dts.Tables[0];
+            DataSet dsCanal = new Conexion(2, "").FunResolverCanalUsuarioExamenes(Convert.ToInt32(Session["usuCodigo"]));
+            if (dsCanal == null || dsCanal.Tables.Count == 0 || dsCanal.Tables[0].Rows.Count != 1)
+                throw new InvalidOperationException("No se pudo verificar el canal del usuario.");
+            datos = FiltrarSolicitudesPorCanalAsignado(datos, dsCanal.Tables[0].Rows[0]);
             DateTime? desde = ViewState["SolicitaFiltroDesde"] as DateTime?;
             DateTime? hasta = ViewState["SolicitaFiltroHasta"] as DateTime?;
             string documento = Convert.ToString(ViewState["SolicitaFiltroDocumento"]);
@@ -92,8 +112,16 @@ namespace Pry_PrestasaludWAP.Examenes
                         case "SGA": celda.BackColor = System.Drawing.Color.LightGreen; break;
                         case "EXR": celda.BackColor = System.Drawing.Color.Aquamarine; celda.ForeColor = System.Drawing.Color.DarkSlateGray; break;
                         case "AUA": celda.BackColor = System.Drawing.Color.LightGreen; celda.ForeColor = System.Drawing.Color.DarkGreen; break;
-                        case "AUR": celda.BackColor = System.Drawing.Color.LightCoral; celda.ForeColor = System.Drawing.Color.DarkRed; break;
+                        case "AUR":
+                            DataRowView filaApelable = e.Row.DataItem as DataRowView;
+                            bool apelable = filaApelable != null && EsApelableSolicita(filaApelable.Row);
+                            celda.BackColor = apelable ? System.Drawing.Color.PeachPuff : System.Drawing.Color.LightCoral;
+                            celda.ForeColor = apelable ? System.Drawing.Color.DarkOrange : System.Drawing.Color.DarkRed;
+                            break;
                     }
+                    DataRowView datosEstado = e.Row.DataItem as DataRowView;
+                    if ((estado == "AUA" || estado == "AUR") && datosEstado != null && EsApelableSolicita(datosEstado.Row))
+                    { celda.BackColor = System.Drawing.Color.PeachPuff; celda.ForeColor = System.Drawing.Color.DarkOrange; }
                     if (Convert.ToString(DataBinder.Eval(e.Row.DataItem, "EstadoSolicitud")).Trim().Equals("Cancelado", StringComparison.OrdinalIgnoreCase))
                     { e.Row.Cells[5].BackColor = System.Drawing.Color.LightGray; e.Row.Cells[5].ForeColor = System.Drawing.Color.DimGray; }
 
@@ -101,7 +129,7 @@ namespace Pry_PrestasaludWAP.Examenes
             }
             catch (Exception ex)
             {
-                Lblerror.Text = ex.ToString();
+                MostrarErrorListado(ex);
             }
         }
 
@@ -149,7 +177,7 @@ namespace Pry_PrestasaludWAP.Examenes
                 Lblerror.Text = "";
                 FunCargaMantenimiento();
             }
-            catch (Exception ex) { Lblerror.Text = HttpUtility.HtmlEncode(ex.Message); }
+            catch (Exception ex) { MostrarErrorListado(ex); }
         }
         protected void BtnLimpiarSolicita_Click(object sender, EventArgs e)
         {
@@ -163,7 +191,11 @@ namespace Pry_PrestasaludWAP.Examenes
             foreach (DataRow fila in datos.Rows)
             {
                 if (!string.IsNullOrEmpty(documento) && !string.Equals(Convert.ToString(fila["NumDocumento"]).Trim(), documento.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
-                if (!string.IsNullOrEmpty(proceso) && !string.Equals(Convert.ToString(fila["EstadoCodigo"]).Trim(), proceso, StringComparison.OrdinalIgnoreCase)) continue;
+                if (proceso == "APELABLE")
+                {
+                    if (!EsApelableSolicita(fila) || (Convert.ToString(fila["EstadoCodigo"]) != "AUA" && Convert.ToString(fila["EstadoCodigo"]) != "AUR")) continue;
+                }
+                else if (!string.IsNullOrEmpty(proceso) && !string.Equals(Convert.ToString(fila["EstadoCodigo"]).Trim(), proceso, StringComparison.OrdinalIgnoreCase)) continue;
                 if (desde.HasValue || hasta.HasValue)
                 {
                     DateTime fecha;
@@ -189,7 +221,27 @@ namespace Pry_PrestasaludWAP.Examenes
             e.Cancel = true;
             if (e.NewPageIndex < 0) return;
             try { Lblerror.Text = ""; GrdvDatos.PageIndex = e.NewPageIndex; FunCargaMantenimiento(); }
-            catch (Exception ex) { Lblerror.Text = HttpUtility.HtmlEncode(ex.Message); }
+            catch (Exception ex) { MostrarErrorListado(ex); }
+        }
+
+        internal static bool EsApelableSolicita(DataRow fila)
+        {
+            if (fila.Table.Columns.Contains("TieneRechazoApelable") && fila["TieneRechazoApelable"] != DBNull.Value)
+                return Convert.ToBoolean(fila["TieneRechazoApelable"]);
+            return Convert.ToString(fila["Proceso"]).IndexOf("APELABLE", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        internal static DataTable FiltrarSolicitudesPorCanalAsignado(DataTable datos, DataRow asignacion)
+        {
+            if (!Convert.ToBoolean(asignacion["EsRestringido"])) return datos;
+            if (!datos.Columns.Contains("CodigoPROD") || !datos.Columns.Contains("CodigoCampaign"))
+                throw new InvalidOperationException("Faltan CodigoPROD y CodigoCampaign en la operación 142 de sp_ConsultaDatos.");
+            DataTable resultado = datos.Clone();
+            foreach (DataRow fila in datos.Rows)
+                if (Convert.ToInt32(fila["CodigoPROD"]) == Convert.ToInt32(asignacion["CodigoProducto"])
+                    && Convert.ToInt32(fila["CodigoCampaign"]) == Convert.ToInt32(asignacion["CodigoCampaign"]))
+                    resultado.ImportRow(fila);
+            return resultado;
         }
 
     }

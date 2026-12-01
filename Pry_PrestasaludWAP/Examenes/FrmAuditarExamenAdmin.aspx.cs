@@ -64,6 +64,7 @@ namespace Pry_PrestasaludWAP.Examenes
                 string documento = Convert.ToString(ViewState["AuditorFiltroDocumento"]);
                 string proceso = Convert.ToString(ViewState["AuditorFiltroProceso"]);
                 datos = FiltrarSolicitudesAuditor(datos, desde, hasta, documento, proceso);
+                datos = OrdenarSolicitudesAuditor(datos);
                 LblResumenAuditor.Text = HttpUtility.HtmlEncode(datos.Rows.Count + " registro(s) · Desde: "
                     + (desde.HasValue ? desde.Value.ToString("dd/MM/yyyy") : "Sin límite") + " · Hasta: "
                     + (hasta.HasValue ? hasta.Value.ToString("dd/MM/yyyy") : "Sin límite")
@@ -118,7 +119,14 @@ namespace Pry_PrestasaludWAP.Examenes
                 }
 
                 // Columna Estado
-                TableCell celdaEstado = e.Row.Cells[3];
+                TableCell celdaEstado = null;
+                for (int columna = 0; columna < GrdvDatos.Columns.Count; columna++)
+                {
+                    BoundField campo = GrdvDatos.Columns[columna] as BoundField;
+                    if (campo != null && campo.DataField == "Estado")
+                    { celdaEstado = e.Row.Cells[columna]; break; }
+                }
+                if (celdaEstado == null) return;
 
 
                 switch (estado)
@@ -261,6 +269,39 @@ namespace Pry_PrestasaludWAP.Examenes
         {
             if (GrdvDatos.PageIndex + 1 < GrdvDatos.PageCount)
                 GrdvDatos_PageIndexChanging(sender, new GridViewPageEventArgs(GrdvDatos.PageIndex + 1));
+        }
+
+        internal static DataTable OrdenarSolicitudesAuditor(DataTable datos)
+        {
+            DataTable ordenados = datos.Copy();
+            string prefijo = "__OrdenAuditor";
+            while (ordenados.Columns.Contains(prefijo + "Fecha") || ordenados.Columns.Contains(prefijo + "Solicitud")
+                || ordenados.Columns.Contains(prefijo + "Orden") || ordenados.Columns.Contains(prefijo + "Posicion")) prefijo += "_";
+            ordenados.Columns.Add(prefijo + "Fecha", typeof(DateTime));
+            ordenados.Columns.Add(prefijo + "Solicitud", typeof(long));
+            ordenados.Columns.Add(prefijo + "Orden", typeof(long));
+            ordenados.Columns.Add(prefijo + "Posicion", typeof(int));
+            for (int i = 0; i < ordenados.Rows.Count; i++)
+            {
+                DataRow fila = ordenados.Rows[i];
+                DateTime fecha;
+                if (string.IsNullOrWhiteSpace(Convert.ToString(fila["FechaEnvioResultados"]))) fecha = DateTime.MinValue;
+                else if (!LeerFechaSolicitudAuditor(fila["FechaEnvioResultados"], out fecha))
+                    throw new InvalidOperationException("No se pudo ordenar la fecha de la solicitud " + fila["CodigoEXSO"] + ". Revise FechaEnvioResultados.");
+                fila[prefijo + "Fecha"] = fecha;
+                fila[prefijo + "Solicitud"] = Convert.ToInt64(fila["CodigoEXSO"]);
+                fila[prefijo + "Orden"] = ordenados.Columns.Contains("OrdenCodigo") && fila["OrdenCodigo"] != DBNull.Value
+                    ? Convert.ToInt64(fila["OrdenCodigo"]) : 0L;
+                fila[prefijo + "Posicion"] = i;
+            }
+            ordenados.DefaultView.Sort = prefijo + "Fecha DESC, " + prefijo + "Solicitud DESC, "
+                + prefijo + "Orden DESC, " + prefijo + "Posicion ASC";
+            DataTable resultado = ordenados.DefaultView.ToTable();
+            resultado.Columns.Remove(prefijo + "Fecha");
+            resultado.Columns.Remove(prefijo + "Solicitud");
+            resultado.Columns.Remove(prefijo + "Orden");
+            resultado.Columns.Remove(prefijo + "Posicion");
+            return resultado;
         }
 
     }

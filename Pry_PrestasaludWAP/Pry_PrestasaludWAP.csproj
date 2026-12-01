@@ -721,6 +721,13 @@
     <Compile Include="Examenes\FrmTiemposExamenes.aspx.designer.cs">
       <DependentUpon>FrmTiemposExamenes.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Examenes\FrmUsuariosCanalExamenes.aspx.cs">
+      <DependentUpon>FrmUsuariosCanalExamenes.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Examenes\FrmUsuariosCanalExamenes.aspx.designer.cs">
+      <DependentUpon>FrmUsuariosCanalExamenes.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Examenes\OrdenAdicionalPdf.cs" />
     <Compile Include="Examenes\VerAdjuntoAuditorCliente.ashx.cs">
       <DependentUpon>VerAdjuntoAuditorCliente.ashx</DependentUpon>
@@ -1617,6 +1624,7 @@
     <Content Include="css\Images\FondoWebPrestaSaludGrande1.png" />
     <Content Include="css\Images\jquery-te.png" />
     <Content Include="css\Images\LoginGeneral.png" />
+    <Content Include="css\Images\unidos1.png" />
     <Content Include="css\img\background.gif" />
     <Content Include="css\img\fondo.jpg" />
     <Content Include="css\img\fondo1.jpg" />
@@ -1678,6 +1686,7 @@
     <Content Include="Examenes\FrmSolicitudExamenAdmin.aspx" />
     <Content Include="Examenes\FrmSolicitudOperadorAdmin.aspx" />
     <Content Include="Examenes\FrmTiemposExamenes.aspx" />
+    <Content Include="Examenes\FrmUsuariosCanalExamenes.aspx" />
     <Content Include="FrmPaginaEnConstruccion.aspx" />
     <Content Include="Frm_Login.aspx" />
     <Content Include="Global.asax" />
@@ -1693,6 +1702,9 @@
     <Content Include="Images\Odontograma_Pediatrico.png" />
     <Content Include="Images\Odonto_Adultos.jpg" />
     <Content Include="Images\Odonto_Pediatrico.jpg" />
+    <Content Include="Images\PortadaExamenesAsegurabilidad.png" />
+    <Content Include="Images\unidos1.png" />
+    <Content Include="Images\unidos2.png" />
     <Content Include="Images\Vademecum.png" />
     <Content Include="MedicoOdonto\FrmAtencionCitaOdonto.aspx" />
     <Content Include="MedicoOdonto\FrmDetalleCitaOdonto.aspx" />

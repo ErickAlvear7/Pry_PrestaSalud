@@ -78,6 +78,11 @@ namespace Pry_PrestasaludWAP.Examenes
                     ViewState["CodigoPERS"] = Request["CodigoPERS"];
                     ViewState["CodigoEXSO"] = Request["CodigoEXSO"];
                     FunCargarCombos(0);
+                    if (EsUsuarioCanalRestringido())
+                    {
+                        AplicarCampaniaUsuarioRestringido();
+                        FunCargarCombos(3);
+                    }
                     if (ViewState["CodigoEXSO"].ToString() != "0")
                     {
                         BtnCancelarSolicitud.Visible = true;
@@ -195,6 +200,8 @@ namespace Pry_PrestasaludWAP.Examenes
 
                 string codigoCampaign = filaCabecera["CodigoCampaign"].ToString().Trim();
                 string codigoProducto = filaCabecera["CodigoPROD"].ToString().Trim();
+                if (EsUsuarioCanalRestringido())
+                    ValidarAsignacionCanalUsuario(codigoCampaign, codigoProducto);
 
                 string estadoSolicita = "";
 
@@ -361,7 +368,18 @@ namespace Pry_PrestasaludWAP.Examenes
                         objparam[1] = "";
                         objparam[2] = 145;
                         dts = new Conexion(2, "").funConsultarSqls("sp_ConsultaDatos", objparam);
-                        if (dts.Tables[0].Rows.Count > 0)
+                        if (EsUsuarioCanalRestringido())
+                        {
+                            DataRow asignacion = null;
+                            if (dts != null && dts.Tables.Count > 0)
+                                foreach (DataRow candidata in dts.Tables[0].Rows)
+                                    if (Convert.ToString(candidata["CodigoCAMP"]).Trim() == CampaniaAsignadaSolicitud) { asignacion = candidata; break; }
+                            if (asignacion == null)
+                                throw new InvalidOperationException("No se encontró la campaña asignada a su usuario en Expert_CLIENTE_USUARIOS.");
+                            codigoclus = Convert.ToInt32(asignacion["CodigoCLUS"]);
+                            codigocamp = Convert.ToInt32(CampaniaAsignadaSolicitud);
+                        }
+                        else if (dts.Tables[0].Rows.Count > 0)
                         {
                             codigoclus = int.Parse(dts.Tables[0].Rows[0]["CodigoCLUS"].ToString());
                             codigocamp = int.Parse(dts.Tables[0].Rows[0]["CodigoCAMP"].ToString());
@@ -462,6 +480,7 @@ namespace Pry_PrestasaludWAP.Examenes
                         DdlProducto.DataTextField = "Descripcion";
                         DdlProducto.DataValueField = "Codigo";
                         DdlProducto.DataBind();
+                        AplicarProductoUsuarioRestringido();
                         break;
                 }
             }
@@ -727,6 +746,8 @@ namespace Pry_PrestasaludWAP.Examenes
         {
             try
             {
+                ValidarCanalUsuarioAntesDeGuardar();
+
                 if (ViewState["CodigoEXSO"].ToString() == "0")
                 {
                     bool personaExiste = ExistePersonaPorDocumento();
@@ -1085,6 +1106,7 @@ namespace Pry_PrestasaludWAP.Examenes
                 }
 
                 DdlCampaign.Items.Insert(0, new ListItem("-- Seleccione campaña --", "0"));
+                AplicarCampaniaUsuarioRestringido();
             }
             catch (Exception ex)
             {
@@ -1113,6 +1135,7 @@ namespace Pry_PrestasaludWAP.Examenes
                 }
 
                 DdlProducto.Items.Insert(0, new ListItem("-- Seleccione producto --", "0"));
+                AplicarProductoUsuarioRestringido();
             }
             catch (Exception ex)
             {
@@ -3448,6 +3471,8 @@ namespace Pry_PrestasaludWAP.Examenes
         {
             try
             {
+                ValidarCanalUsuarioAntesDeGuardar();
+
                 int codigoEXSO = 0;
 
                 if (ViewState["CodigoEXSO"] == null || !int.TryParse(ViewState["CodigoEXSO"].ToString(), out codigoEXSO) || codigoEXSO <= 0)
@@ -3492,5 +3517,93 @@ namespace Pry_PrestasaludWAP.Examenes
         #endregion
 
         #endregion
+
+        private DataRow asignacionCanalSolicitud;
+        private DataRow AsignacionCanalSolicitud
+        {
+            get
+            {
+                if (asignacionCanalSolicitud == null)
+                {
+                    int usuario;
+                    if (!int.TryParse(Convert.ToString(Session["usuCodigo"]), out usuario) || usuario <= 0)
+                        throw new InvalidOperationException("La sesión expiró.");
+                    int solicitud;
+                    if (!int.TryParse(Convert.ToString(ViewState["CodigoEXSO"]), out solicitud))
+                        int.TryParse(Request.QueryString["CodigoEXSO"], out solicitud);
+                    DataSet ds = new Conexion(2, "").FunResolverCanalUsuarioExamenes(usuario, Math.Max(0, solicitud));
+                    if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count != 1)
+                        throw new InvalidOperationException("No se pudo verificar la asignación de campaña/canal.");
+                    asignacionCanalSolicitud = ds.Tables[0].Rows[0];
+                }
+                return asignacionCanalSolicitud;
+            }
+        }
+        private bool EsUsuarioCanalRestringido()
+        { return Convert.ToBoolean(AsignacionCanalSolicitud["EsRestringido"]); }
+        private string CampaniaAsignadaSolicitud { get { return Convert.ToString(AsignacionCanalSolicitud["CodigoCampaign"]); } }
+        private string ProductoAsignadoSolicitud { get { return Convert.ToString(AsignacionCanalSolicitud["CodigoProducto"]); } }
+        private void ValidarAsignacionCanalUsuario(string campania, string producto)
+        {
+            if (EsUsuarioCanalRestringido() && (campania != CampaniaAsignadaSolicitud || producto != ProductoAsignadoSolicitud))
+                throw new InvalidOperationException("La campaña o canal no corresponde a la asignación actual de su usuario.");
+        }
+        internal static void DejarUnicaOpcionCanal(DropDownList combo, string codigo, string descripcion)
+        {
+            ListItem permitido = combo.Items.FindByValue(codigo);
+            if (permitido == null)
+            {
+                combo.Items.Clear();
+                combo.Enabled = false;
+                throw new InvalidOperationException("No está disponible la asignación de " + descripcion + ". Revise su configuración.");
+            }
+            for (int indice = combo.Items.Count - 1; indice >= 0; indice--)
+                if (combo.Items[indice].Value != codigo) combo.Items.RemoveAt(indice);
+            combo.ClearSelection();
+            permitido.Selected = true;
+            combo.Enabled = false;
+        }
+
+        private void AplicarCampaniaUsuarioRestringido()
+        {
+            if (!EsUsuarioCanalRestringido()) return;
+            DejarUnicaOpcionCanal(DdlCampaign, CampaniaAsignadaSolicitud, "la campaña asignada");
+        }
+        private void AplicarProductoUsuarioRestringido()
+        {
+            if (!EsUsuarioCanalRestringido()) return;
+            if (DdlCampaign.SelectedValue != CampaniaAsignadaSolicitud)
+            {
+                DdlProducto.Items.Clear(); DdlProducto.Enabled = false;
+                throw new InvalidOperationException("Seleccione la campaña asignada a su usuario.");
+            }
+            DejarUnicaOpcionCanal(DdlProducto, ProductoAsignadoSolicitud, "el canal asignado");
+        }
+        private void ValidarCanalUsuarioAntesDeGuardar()
+        {
+            asignacionCanalSolicitud = null; // Revalidar contra la BD al guardar/cancelar.
+            if (!EsUsuarioCanalRestringido()) return;
+            ValidarAsignacionCanalUsuario(DdlCampaign.SelectedValue, DdlProducto.SelectedValue);
+            int solicitud;
+            if (int.TryParse(Convert.ToString(ViewState["CodigoEXSO"]), out solicitud) && solicitud > 0)
+            {
+                object[] argumentos = { solicitud, "", 150 };
+                DataSet ds = new Conexion(2, "").funConsultarSqls("sp_ConsultaDatos", argumentos);
+                if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count != 1)
+                    throw new InvalidOperationException("No se pudo verificar el canal original de la solicitud.");
+                DataRow original = ds.Tables[0].Rows[0];
+                ValidarAsignacionCanalUsuario(Convert.ToString(original["CodigoCampaign"]).Trim(),
+                    Convert.ToString(original["CodigoPROD"]).Trim());
+            }
+        }
+
+        protected override void OnPreLoad(EventArgs e)
+        {
+            base.OnPreLoad(e);
+            if (Session["usuCodigo"] == null) return; // El Page_Load existente gestiona la sesión expirada.
+            try { DataRow acceso = AsignacionCanalSolicitud; }
+            catch (Exception ex) { throw new System.Web.HttpException(403, ex.Message); }
+        }
+
     }
 }

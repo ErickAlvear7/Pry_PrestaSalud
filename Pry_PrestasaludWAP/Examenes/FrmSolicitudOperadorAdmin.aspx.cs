@@ -74,6 +74,7 @@ namespace Pry_PrestasaludWAP.Examenes
             string documento = Convert.ToString(ViewState["AgendaFiltroDocumento"]);
             string proceso = Convert.ToString(ViewState["AgendaFiltroProceso"]);
             datos = FiltrarSolicitudesAgenda(datos, desde, hasta, documento, proceso);
+            datos = OrdenarSolicitudesAgenda(datos);
             LblResumenAgenda.Text = HttpUtility.HtmlEncode(datos.Rows.Count + " registro(s) · Desde: "
                 + (desde.HasValue ? desde.Value.ToString("dd/MM/yyyy") : "Sin límite") + " · Hasta: "
                 + (hasta.HasValue ? hasta.Value.ToString("dd/MM/yyyy") : "Sin límite")
@@ -659,6 +660,38 @@ namespace Pry_PrestasaludWAP.Examenes
             // Operación 144: MM/dd/yyyy con hora AM/PM. Orden adicional: yyyy-MM-dd HH:mm:ss.
             // No usar la cultura del servidor para evitar intercambiar día y mes.
             return DateTime.TryParse(Convert.ToString(valor).Trim(), CultureInfo.GetCultureInfo("en-US"), DateTimeStyles.AllowWhiteSpaces, out fecha);
+        }
+
+        internal static DataTable OrdenarSolicitudesAgenda(DataTable datos)
+        {
+            DataTable ordenados = datos.Copy();
+            string prefijo = "__OrdenAgenda";
+            while (ordenados.Columns.Contains(prefijo + "Fecha") || ordenados.Columns.Contains(prefijo + "Solicitud")
+                || ordenados.Columns.Contains(prefijo + "Orden") || ordenados.Columns.Contains(prefijo + "Posicion")) prefijo += "_";
+            ordenados.Columns.Add(prefijo + "Fecha", typeof(DateTime));
+            ordenados.Columns.Add(prefijo + "Solicitud", typeof(long));
+            ordenados.Columns.Add(prefijo + "Orden", typeof(long));
+            ordenados.Columns.Add(prefijo + "Posicion", typeof(int));
+            for (int i = 0; i < ordenados.Rows.Count; i++)
+            {
+                DataRow fila = ordenados.Rows[i];
+                DateTime fecha;
+                if (!LeerFechaSolicitudAgenda(fila["FecSolicitud"], out fecha))
+                    throw new InvalidOperationException("No se pudo ordenar la fecha de la solicitud " + fila["CodigoEXSO"] + ". Revise FecSolicitud.");
+                fila[prefijo + "Fecha"] = fecha;
+                fila[prefijo + "Solicitud"] = Convert.ToInt64(fila["CodigoEXSO"]);
+                fila[prefijo + "Orden"] = ordenados.Columns.Contains("OrdenCodigo") && fila["OrdenCodigo"] != DBNull.Value
+                    ? Convert.ToInt64(fila["OrdenCodigo"]) : 0L;
+                fila[prefijo + "Posicion"] = i;
+            }
+            ordenados.DefaultView.Sort = prefijo + "Fecha DESC, " + prefijo + "Solicitud DESC, "
+                + prefijo + "Orden DESC, " + prefijo + "Posicion ASC";
+            DataTable resultado = ordenados.DefaultView.ToTable();
+            resultado.Columns.Remove(prefijo + "Fecha");
+            resultado.Columns.Remove(prefijo + "Solicitud");
+            resultado.Columns.Remove(prefijo + "Orden");
+            resultado.Columns.Remove(prefijo + "Posicion");
+            return resultado;
         }
 
     }

@@ -158,7 +158,7 @@
                                 lblError.Text = "";
                                 lblmensaje.Text = "Expiró Acceso al Usuario, consulte con el Administrador..!";
                                 return;
-                            } 
+                            }
                         }
                         if (ViewState["PoliticasUsuario"] != null && ViewState["PoliticasUsuario"].ToString() == "SI")
                         {
@@ -201,7 +201,7 @@
                                     break;
                                 default:
                                     Response.Redirect("~/Mantenedor/FrmPrincipal.aspx", false);
-                                    
+
                                     /*string postbackUrl = "Mantenedor/FrmPrincipal.aspx";
                                     Response.Clear();
                                     StringBuilder sb = new StringBuilder();
@@ -209,7 +209,7 @@
                                     sb.AppendFormat(@"<body onload='document.forms[""form""].submit()'>");
                                     sb.AppendFormat("<form name='form' action='{0}' method='post'>", postbackUrl);
                                     sb.AppendFormat("<input type='hidden' runat='server' name='username' value='{0}'>", txtUsuario.Text);
-                                    
+
                                     sb.Append("</form>");
                                     sb.Append("</body>");
                                     sb.Append("</html>");

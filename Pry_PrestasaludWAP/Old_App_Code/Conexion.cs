@@ -1947,8 +1947,102 @@ public class Conexion
         }
         finally { if (abrio && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
     }
+    // Agregar dentro de Conexion. No reemplazar la clase ni los métodos existentes.
+    public void ValidarPermisoUsuariosCanalExamenes(int usuario)
+    {
+        if (usuario <= 0) throw new InvalidOperationException("La sesión expiró.");
+        System.Data.DataSet ds;
+        bool cerrar = Sqlcn.State == System.Data.ConnectionState.Closed;
+        try { ds = SIWebseg(usuario); }
+        finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
+        if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Columns.Contains("TAR_PROGRAMA"))
+            foreach (System.Data.DataRow fila in ds.Tables[0].Rows)
+            {
+                string ruta = Convert.ToString(fila["TAR_PROGRAMA"]).Trim().Replace('\\', '/').Split('?', '#')[0].TrimEnd('/');
+                string pagina = ruta.Substring(ruta.LastIndexOf('/') + 1);
+                if (pagina.Equals("FrmUsuarioAdmin.aspx", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmUsuarioAdmin", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmNuevoUsuario.aspx", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmNuevoUsuario", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmUsuariosCanalExamenes.aspx", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmUsuariosCanalExamenes", StringComparison.OrdinalIgnoreCase)) return;
+            }
+        throw new InvalidOperationException("No tiene permiso para administrar usuarios y canales.");
+    }
 
+    //Creacion usuarios para examenes
+    private System.Data.DataSet EjecutarUsuariosCanal(string procedimiento, System.Data.SqlClient.SqlParameter[] parametros)
+    {
+        bool cerrar = false;
+        try
+        {
+            using (var cmd = new System.Data.SqlClient.SqlCommand(procedimiento, Sqlcn))
+            {
+                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                cmd.Parameters.AddRange(parametros);
+                if (Sqlcn.State == System.Data.ConnectionState.Closed) { Sqlcn.Open(); cerrar = true; }
+                var ds = new System.Data.DataSet();
+                using (var da = new System.Data.SqlClient.SqlDataAdapter(cmd)) da.Fill(ds);
+                return ds;
+            }
+        }
+        finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
+    }
+    private static System.Data.SqlClient.SqlParameter ParametroUsuariosCanal(string nombre, System.Data.SqlDbType tipo, int longitud, object valor)
+    {
+        if (longitud > 0 && valor != null && valor != DBNull.Value && Convert.ToString(valor).Length > longitud)
+            throw new ArgumentException("El campo " + nombre + " admite hasta " + longitud + " caracteres.");
+        var p = new System.Data.SqlClient.SqlParameter(nombre, tipo);
+        if (longitud > 0) p.Size = longitud;
+        p.Value = valor ?? DBNull.Value; return p;
+    }
+    public System.Data.DataSet FunResolverCanalUsuarioExamenes(int usuario, int solicitud = 0)
+    {
+        return EjecutarUsuariosCanal("dbo.sp_Examen_CanalUsuario_Resolver", new[]{
+        ParametroUsuariosCanal("@Usuario",System.Data.SqlDbType.Int,0,usuario),
+        ParametroUsuariosCanal("@Solicitud",System.Data.SqlDbType.Int,0,solicitud)});
+    }
+    public System.Data.DataSet FunConsultarUsuariosCanalExamenes(int actor, string accion, int campania = 0, int usuario = 0, string texto = "")
+    {
+        ValidarPermisoUsuariosCanalExamenes(actor);
+        return EjecutarUsuariosCanal("dbo.sp_Examen_CanalUsuario_Consultar", new[]{
+        ParametroUsuariosCanal("@Actor",System.Data.SqlDbType.Int,0,actor),
+        ParametroUsuariosCanal("@Accion",System.Data.SqlDbType.VarChar,20,accion),
+        ParametroUsuariosCanal("@Campania",System.Data.SqlDbType.Int,0,campania),
+        ParametroUsuariosCanal("@Usuario",System.Data.SqlDbType.Int,0,usuario),
+        ParametroUsuariosCanal("@Texto",System.Data.SqlDbType.VarChar,100,texto)});
+    }
+    public System.Data.DataSet FunCrearMaestroCanalExamenes(int actor, string accion, string nombre, string descripcion, int campania, int productoBase, string terminal)
+    {
+        ValidarPermisoUsuariosCanalExamenes(actor);
+        return EjecutarUsuariosCanal("dbo.sp_Examen_CanalUsuario_Maestro", new[]{
+        ParametroUsuariosCanal("@Actor",System.Data.SqlDbType.Int,0,actor),
+        ParametroUsuariosCanal("@Accion",System.Data.SqlDbType.VarChar,20,accion),
+        ParametroUsuariosCanal("@Nombre",System.Data.SqlDbType.VarChar,250,nombre),
+        ParametroUsuariosCanal("@Descripcion",System.Data.SqlDbType.VarChar,250,descripcion),
+        ParametroUsuariosCanal("@Campania",System.Data.SqlDbType.Int,0,campania),
+        ParametroUsuariosCanal("@ProductoBase",System.Data.SqlDbType.Int,0,productoBase),
+        ParametroUsuariosCanal("@Terminal",System.Data.SqlDbType.VarChar,50,terminal)});
+    }
+     
+    //Examenes
+    public System.Data.DataSet FunGuardarUsuarioCanalExamenes(object[] datos)
+    {
+        if (datos == null || (datos.Length != 17 && datos.Length != 18 && datos.Length != 19)) throw new ArgumentException("Faltan datos de usuario/asignación.");
+        ValidarPermisoUsuariosCanalExamenes(Convert.ToInt32(datos[0]));
+        string[] nombres = { "@Actor", "@Modo", "@Usuario", "@Perfil", "@Departamento", "@Nombres", "@Apellidos", "@Login", "@ClaveCifrada", "@Correo", "@Campania", "@Producto", "@CambiarClave", "@Caduca", "@FechaCaduca", "@Terminal", "@Activo", "@Logo", "@LogoMenu" };
+        System.Data.SqlDbType[] tipos = { System.Data.SqlDbType.Int, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.Int, System.Data.SqlDbType.Int, System.Data.SqlDbType.Int, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.Int, System.Data.SqlDbType.Int, System.Data.SqlDbType.Bit, System.Data.SqlDbType.Bit, System.Data.SqlDbType.DateTime, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.Bit, System.Data.SqlDbType.VarChar, System.Data.SqlDbType.VarChar };
+        int[] longitudes = { 0, 12, 0, 0, 0, 80, 80, 16, 150, 80, 0, 0, 0, 0, 0, 80, 0, 50, 50 };
+        var ps = new System.Data.SqlClient.SqlParameter[19];
+        for (int i = 0; i < ps.Length; i++) ps[i] = ParametroUsuariosCanal(nombres[i], tipos[i], longitudes[i], i < datos.Length ? datos[i] : null);
+        return EjecutarUsuariosCanal("dbo.sp_Examen_CanalUsuario_Guardar", ps);
+    }
 
+    public System.Data.DataSet FunLogoMenuUsuarioExamenes(int usuario)
+    {
+        return EjecutarUsuariosCanal("dbo.sp_Examen_CanalUsuario_LogoMenu", new[]{
+        ParametroUsuariosCanal("@Usuario",System.Data.SqlDbType.Int,0,usuario)});
+    }
 
     #endregion
 }

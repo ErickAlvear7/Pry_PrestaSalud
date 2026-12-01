@@ -18,8 +18,6 @@ public partial class Mantenedor_FrmMenu : Page
         if (Session["usuCodigo"] == null || Session["usuCodigo"].ToString() == "")
             Response.Redirect("~/Reload.html");
 
-        string detalleLogo;
-
         if (!IsPostBack)
         {
             dts = new Conexion(2, "").SIWebseg(int.Parse(Session["usuCodigo"].ToString()));
@@ -29,24 +27,9 @@ public partial class Mantenedor_FrmMenu : Page
                 trvmenu.ExpandAll();
             }
 
-            //switch (Convert.ToString(Session["usuCodigo"]))
-            //{
-            //    case "5191":
-            //        detalleLogo = "PRUEBA";
-            //        break;
-            //    case "2675":
-            //        detalleLogo = "DAQUILEMA";
-            //        break;
-
-            //    default:
-            //        detalleLogo = "LOGOSI";
-            //        break;
-            //}
-
             Array.Resize(ref objparam, 11);
             objparam[0] = 4;
-            objparam[1] = "LOGOSI";
-            //objparam[1] = detalleLogo;
+            objparam[1] = "LOGOSI"; 
             objparam[2] = "PATH LOGOS";
             objparam[3] = "";
             objparam[4] = "";
@@ -58,6 +41,7 @@ public partial class Mantenedor_FrmMenu : Page
             objparam[10] = 0;
             dts = new Conexion(2, "").funConsultarSqls("sp_ConsultaDatos1", objparam);
             if (dts.Tables[0].Rows.Count > 0) imgLog.ImageUrl = dts.Tables[0].Rows[0]["Valorv"].ToString();
+            AplicarLogoMenuUsuarioExamenes();
             LblUsuario.Text = Session["usuNombres"].ToString();
         }
     }
@@ -137,4 +121,23 @@ public partial class Mantenedor_FrmMenu : Page
         }
     }
     #endregion
+    private void AplicarLogoMenuUsuarioExamenes()
+    {
+        try
+        {
+            int usuario;
+            if (!int.TryParse(Convert.ToString(Session["usuCodigo"]), out usuario) || usuario <= 0) return;
+            DataSet logo = new Conexion(2, "").FunLogoMenuUsuarioExamenes(usuario);
+            if (logo == null || logo.Tables.Count == 0 || logo.Tables[0].Rows.Count == 0) return;
+            string ruta = Convert.ToString(logo.Tables[0].Rows[0]["ValorV"]).Trim();
+            if (!ruta.StartsWith("~/Images/", StringComparison.OrdinalIgnoreCase) || ruta.Contains("..")) return;
+            imgLog.ImageUrl = ruta;
+        }
+        catch (Exception)
+        {
+          
+            System.Diagnostics.Trace.TraceWarning("No se pudo consultar el logo de menú de exámenes; se conserva LOGOSI.");
+        }
+    }
+
 }

@@ -107,7 +107,11 @@
                                         <asp:ListItem Value="">Todos</asp:ListItem>
                                         <asp:ListItem Value="SRR">Solicitud realizada</asp:ListItem>
                                         <asp:ListItem Value="SRV">Solicitud revisada</asp:ListItem>
-                                        <asp:ListItem Value="SGA">Solicitud solicitada</asp:ListItem>
+                                        <asp:ListItem Value="SGA">Solicitud agendada</asp:ListItem>
+                                        <asp:ListItem Value="EXR">Exámenes realizados</asp:ListItem>
+                                        <asp:ListItem Value="AUA">Auditado aceptado</asp:ListItem>
+                                        <asp:ListItem Value="AUR">Auditado rechazado (todos)</asp:ListItem>
+                                        <asp:ListItem Value="APELABLE">Con rechazo apelable</asp:ListItem>
                                     </asp:DropDownList>
                                 </div>
                                 <asp:Button ID="BtnConsultarSolicita" runat="server" Text="Consultar" CssClass="btn btn-primary" CausesValidation="false" UseSubmitBehavior="false" OnClick="BtnConsultarSolicita_Click" />

@@ -6,44 +6,19 @@
 
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <%--  <title></title>
-    <link href="../css/DatePicker/jquery-ui.css" rel="stylesheet" />
-    <link href="../css/Estilos.css" rel="stylesheet" />
-    <link href="../Scripts/Tables/jquery.DataTable.min.css" rel="stylesheet" />
-    <link href="../Bootstrap/css/bootstrap.min.css" rel="stylesheet" />
-    <script src="../Scripts/external/jquery/jquery.js"></script>
-    <script src="../Bootstrap/js/bootstrap.min.js"></script>
-    <script src="../Scripts/Tables/DataTables.js"></script>
-    <script src="../Scripts/Tables/dataTable.bootstrap.min.js"></script>
-    <script src="../Scripts/jquery-1.10.2.min.js"></script>
-    <script src="../Scripts/jquery-ui.min.js"></script>
-    <link rel="stylesheet" href="../Style/chosen.css" />--%>
+  
     <title></title>
-
     <link href="../css/DatePicker/jquery-ui.css" rel="stylesheet" />
     <link href="../css/Estilos.css" rel="stylesheet" />
     <link href="../Scripts/Tables/jquery.DataTable.min.css" rel="stylesheet" />
     <link href="../Bootstrap/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="../Style/chosen.css" />
-
-    <!-- JQUERY: CARGAR UNA SOLA VEZ -->
     <script src="../Scripts/jquery-1.10.2.min.js"></script>
-
-    <!-- JQUERY UI -->
     <script src="../Scripts/jquery-ui.min.js"></script>
-
-    <!-- BOOTSTRAP: SIEMPRE DESPUES DE JQUERY -->
     <script src="../Bootstrap/js/bootstrap.min.js"></script>
-
-    <!-- DATATABLES -->
     <script src="../Scripts/Tables/DataTables.js"></script>
     <script src="../Scripts/Tables/dataTable.bootstrap.min.js"></script>
-
-    <!-- CHOSEN -->
     <script src="../Scripts/chosen.jquery.js"></script>
-
-    <%--    <script type="text/javascript" src="../JS/DatePicker/jquery-1.9.1.js"></script>
-    <script type="text/javascript" src="../JS/DatePicker/jquery-ui.js"></script>--%>
 
     <style type="text/css">
         legend {

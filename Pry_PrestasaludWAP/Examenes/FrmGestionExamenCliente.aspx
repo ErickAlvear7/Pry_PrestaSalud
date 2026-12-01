@@ -394,6 +394,7 @@
                                 </div>
                                 <asp:HiddenField ID="HfCodigoPERS" runat="server" Value='<%# Eval("PERS_CODIGO") %>' />
                                 <hr />
+                                <div runat="server" visible="false">
                                 <span class="label label-primary titulo-seccion">RESULTADOS DEL EXAMEN
                                 </span>
                                 <asp:Repeater ID="RptResultados" runat="server">
@@ -453,6 +454,7 @@
 
                                     </FooterTemplate>
                                 </asp:Repeater>
+                                </div>
                                 <asp:Label ID="LblSinResultados" runat="server" Visible="false" Text="No existen resultados adjuntos." ForeColor="Gray"></asp:Label>
                                 <hr />
                                 <div class="panel panel-default panel-auditoria">

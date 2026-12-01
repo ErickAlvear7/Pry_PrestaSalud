@@ -532,8 +532,7 @@
                                                         </asp:Label>
                                                     </div>
                                                 </div>
-                                                <div class="row"
-                                                    style="margin-bottom: 10px;">
+                                                <div class="row" runat="server" visible="false" style="margin-bottom: 10px;">
                                                     <div class="col-sm-2">
                                                         <strong>Adjunto:</strong>
                                                     </div>
