@@ -397,7 +397,7 @@
                                     <asp:TextBox ID="TxtMonto" runat="server" CssClass="form-control alinearDerecha" MaxLength="6" TabIndex="2" Width="100%">0.00</asp:TextBox>
                                 </td>--%>
                                 <td>
-                                    <h5>Campaña:</h5>
+                                    <h5>Aseguradora:</h5>
                                 </td>
                                 <td>
                                     <asp:DropDownList ID="DdlCampaign" runat="server" AutoPostBack="True" CssClass="form-control" TabIndex="1" Width="100%" OnSelectedIndexChanged="DdlCampaign_SelectedIndexChanged">

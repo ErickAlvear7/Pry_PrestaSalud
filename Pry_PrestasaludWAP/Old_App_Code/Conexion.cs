@@ -2044,5 +2044,100 @@ public class Conexion
         ParametroUsuariosCanal("@Usuario",System.Data.SqlDbType.Int,0,usuario)});
     }
 
+    //patanlla nueva solicitud examenes cliente
+    public void ValidarPermisoSolicitudExamenCliente(int usuario)
+    {
+        if (usuario <= 0) throw new InvalidOperationException("La sesión expiró.");
+        if (Sqlcn == null) throw new InvalidOperationException("No se pudo configurar la conexión.");
+        System.Data.DataSet ds;
+        bool cerrar = Sqlcn.State == System.Data.ConnectionState.Closed;
+        try { ds = SIWebseg(usuario); }
+        finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
+        if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Columns.Contains("TAR_PROGRAMA"))
+            foreach (System.Data.DataRow fila in ds.Tables[0].Rows)
+            {
+                string ruta = Convert.ToString(fila["TAR_PROGRAMA"]).Trim().Replace((char)92, '/').Split('?', '#')[0].TrimEnd('/');
+                string pagina = ruta.Substring(ruta.LastIndexOf('/') + 1);
+                if (pagina.Equals("FrmSolicitudExamenCliente.aspx", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmSolicitudExamenCliente", StringComparison.OrdinalIgnoreCase)) return;
+            }
+        throw new InvalidOperationException("No tiene acceso a la nueva solicitud de exámenes del cliente.");
+    }
+   
+    public DataSet FunContextoSolicitudExamenCliente(int usuario, string accion, int campania = 0, int producto = 0, int solicitud = 0)
+    {
+        ValidarPermisoSolicitudExamenCliente(usuario);
+        if (Sqlcn == null) throw new InvalidOperationException("No se pudo configurar la conexión.");
+        bool cerrar = false;
+        try
+        {
+            using (var comando = new System.Data.SqlClient.SqlCommand("dbo.sp_Examen_SolicitudCliente_Contexto", Sqlcn))
+            {
+                comando.CommandType = System.Data.CommandType.StoredProcedure;
+                comando.Parameters.Add("@Usuario", System.Data.SqlDbType.Int).Value = usuario;
+                comando.Parameters.Add("@Accion", System.Data.SqlDbType.VarChar, 20).Value = accion;
+                comando.Parameters.Add("@Campania", System.Data.SqlDbType.Int).Value = campania;
+                comando.Parameters.Add("@Producto", System.Data.SqlDbType.Int).Value = producto;
+                comando.Parameters.Add("@Solicitud", System.Data.SqlDbType.Int).Value = solicitud;
+                var datos = new System.Data.DataSet();
+                if (Sqlcn.State == System.Data.ConnectionState.Closed) { Sqlcn.Open(); cerrar = true; }
+                using (var adaptador = new System.Data.SqlClient.SqlDataAdapter(comando)) adaptador.Fill(datos);
+                return datos;
+            }
+        }
+        finally
+        {
+            if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close();
+        }
+    }
+
+    //dashboard
+  
+    public void ValidarPermisoDashboardExamenes(int usuario)
+    {
+        if (usuario <= 0) throw new InvalidOperationException("La sesión expiró.");
+        if (Sqlcn == null) throw new InvalidOperationException("No se pudo configurar la conexión.");
+        System.Data.DataSet ds;
+        bool cerrar = Sqlcn.State == System.Data.ConnectionState.Closed;
+        try { ds = SIWebseg(usuario); }
+        finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
+        if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Columns.Contains("TAR_PROGRAMA"))
+            foreach (System.Data.DataRow fila in ds.Tables[0].Rows)
+            {
+                string ruta = Convert.ToString(fila["TAR_PROGRAMA"]).Trim().Replace((char)92, '/').Split('?', '#')[0].TrimEnd('/');
+                string pagina = ruta.Substring(ruta.LastIndexOf('/') + 1);
+                if (pagina.Equals("FrmDashboardExamenes.aspx", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmDashboardExamenes", StringComparison.OrdinalIgnoreCase)) return;
+            }
+        throw new InvalidOperationException("No tiene acceso a este dashboard de exámenes.");
+    }
+    public System.Data.DataSet FunDashboardExamenes(int usuario, string accion, int anio = 0, int mes = 0, int campania = 0, int producto = 0)
+    {
+        ValidarPermisoDashboardExamenes(usuario);
+        if (Sqlcn == null) throw new InvalidOperationException("No se pudo configurar la conexión.");
+        bool cerrar = false;
+        try
+        {
+            using (var comando = new System.Data.SqlClient.SqlCommand("dbo.sp_Examen_Dashboard", Sqlcn))
+            {
+                comando.CommandType = System.Data.CommandType.StoredProcedure;
+                comando.Parameters.Add("@Usuario", System.Data.SqlDbType.Int).Value = usuario;
+                comando.Parameters.Add("@Accion", System.Data.SqlDbType.VarChar, 20).Value = accion;
+                comando.Parameters.Add("@Anio", System.Data.SqlDbType.Int).Value = anio;
+                comando.Parameters.Add("@Mes", System.Data.SqlDbType.Int).Value = mes;
+                comando.Parameters.Add("@Campania", System.Data.SqlDbType.Int).Value = campania;
+                comando.Parameters.Add("@Producto", System.Data.SqlDbType.Int).Value = producto;
+                var datos = new System.Data.DataSet();
+                if (Sqlcn.State == System.Data.ConnectionState.Closed) { Sqlcn.Open(); cerrar = true; }
+                using (var adaptador = new System.Data.SqlClient.SqlDataAdapter(comando)) adaptador.Fill(datos);
+                return datos;
+            }
+        }
+        finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
+    }
+
+
+
+
     #endregion
 }

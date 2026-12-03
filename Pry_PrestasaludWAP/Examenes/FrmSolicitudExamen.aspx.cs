@@ -3601,8 +3601,14 @@ namespace Pry_PrestasaludWAP.Examenes
         {
             base.OnPreLoad(e);
             if (Session["usuCodigo"] == null) return; // El Page_Load existente gestiona la sesión expirada.
-            try { DataRow acceso = AsignacionCanalSolicitud; }
-            catch (Exception ex) { throw new System.Web.HttpException(403, ex.Message); }
+            try 
+            { 
+                DataRow acceso = AsignacionCanalSolicitud; 
+            }
+            catch (Exception ex) 
+            { 
+                throw new System.Web.HttpException(403, ex.Message); 
+            }
         }
 
     }

@@ -616,6 +616,13 @@
     <Compile Include="Examenes\FrmCorregirExamen.aspx.designer.cs">
       <DependentUpon>FrmCorregirExamen.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Examenes\FrmDashboardExamenes.aspx.cs">
+      <DependentUpon>FrmDashboardExamenes.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Examenes\FrmDashboardExamenes.aspx.designer.cs">
+      <DependentUpon>FrmDashboardExamenes.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Examenes\FrmExamenNegadoAdmin.aspx.cs">
       <DependentUpon>FrmExamenNegadoAdmin.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -706,6 +713,13 @@
     </Compile>
     <Compile Include="Examenes\FrmSolicitudExamenAdmin.aspx.designer.cs">
       <DependentUpon>FrmSolicitudExamenAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Examenes\FrmSolicitudExamenCliente.aspx.cs">
+      <DependentUpon>FrmSolicitudExamenCliente.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Examenes\FrmSolicitudExamenCliente.aspx.designer.cs">
+      <DependentUpon>FrmSolicitudExamenCliente.aspx</DependentUpon>
     </Compile>
     <Compile Include="Examenes\FrmSolicitudOperadorAdmin.aspx.cs">
       <DependentUpon>FrmSolicitudOperadorAdmin.aspx</DependentUpon>
@@ -1671,6 +1685,7 @@
     <Content Include="Examenes\FrmClienteExamenAdmin.aspx" />
     <Content Include="Examenes\FrmComercialSegurosUnidos.aspx" />
     <Content Include="Examenes\FrmCorregirExamen.aspx" />
+    <Content Include="Examenes\FrmDashboardExamenes.aspx" />
     <Content Include="Examenes\FrmExamenNegadoAdmin.aspx" />
     <Content Include="Examenes\FrmExamenRealizadoAdmin.aspx" />
     <Content Include="Examenes\FrmExamenSegurosAdmin.aspx" />
@@ -1684,6 +1699,7 @@
     <Content Include="Examenes\FrmRevisionExamen.aspx" />
     <Content Include="Examenes\FrmSolicitudExamen.aspx" />
     <Content Include="Examenes\FrmSolicitudExamenAdmin.aspx" />
+    <Content Include="Examenes\FrmSolicitudExamenCliente.aspx" />
     <Content Include="Examenes\FrmSolicitudOperadorAdmin.aspx" />
     <Content Include="Examenes\FrmTiemposExamenes.aspx" />
     <Content Include="Examenes\FrmUsuariosCanalExamenes.aspx" />

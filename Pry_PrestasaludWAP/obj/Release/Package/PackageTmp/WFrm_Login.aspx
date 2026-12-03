@@ -41,7 +41,7 @@
             </asp:Panel>
             <asp:Panel ID="pnlDiv0" runat="server" Visible="false" />
             <div class="login-footer">
-                <asp:Label ID="lblPie1" runat="server" Text="Plataforma de exámenes de asegurabilidad" />
+                <asp:Label ID="lblPie1" runat="server" Text="Plataforma de Agendamientos Medicos" />
             </div>
         </asp:Panel>
     </form>

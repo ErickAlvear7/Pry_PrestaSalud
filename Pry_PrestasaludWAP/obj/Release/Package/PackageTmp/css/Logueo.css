@@ -55,14 +55,24 @@ body.login-page {
 }
 
 .login-page .login-art {
-    aspect-ratio: 692 / 291;
-    background-color: #496673;
-    background-image: url("../Images/PortadaExamenesAsegurabilidad.png");
+    aspect-ratio: 692 / 330;
+    min-height: 340px;
+    box-sizing: border-box;
+    padding: 24px;
+    background-color: #fff;
+    background-image: url("../Images/LogoPrestasalud.png");
     background-repeat: no-repeat;
-    /* Recorta visualmente la parte ilustrada de la portada original, sin deformar toda la página. */
+    background-size: contain;
+    background-position: center;
+    background-origin: content-box;
+    background-clip: content-box;
+}
+
+/*.login-page .login-art {
+    background-image: url("../Images/PortadaExamenesAsegurabilidad.png");
     background-size: 203.5% 264%;
     background-position: 22.2% 44.65%;
-}
+}*/
 
 .login-page .login-content {
     align-self: center;
