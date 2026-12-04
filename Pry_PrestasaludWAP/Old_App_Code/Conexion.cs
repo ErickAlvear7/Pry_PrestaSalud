@@ -2136,6 +2136,116 @@ public class Conexion
         finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
     }
 
+    //PARA EXAMENES LABORATORIO PRESTA
+
+    public void ValidarPermisoLaboratorioNormal(int usuario)
+    {
+        if (usuario <= 0) throw new InvalidOperationException("La sesión expiró.");
+        if (Sqlcn == null) throw new InvalidOperationException("No se pudo configurar la conexión.");
+        System.Data.DataSet ds;
+        bool cerrar = Sqlcn.State == System.Data.ConnectionState.Closed;
+        try { ds = SIWebseg(usuario); }
+        finally { if (cerrar && Sqlcn.State != System.Data.ConnectionState.Closed) Sqlcn.Close(); }
+        if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Columns.Contains("TAR_PROGRAMA"))
+            foreach (System.Data.DataRow fila in ds.Tables[0].Rows)
+            {
+                string ruta = Convert.ToString(fila["TAR_PROGRAMA"]).Trim().Replace((char)92, '/').Split('?', '#')[0].TrimEnd('/');
+                string pagina = ruta.Substring(ruta.LastIndexOf('/') + 1);
+                if (pagina.Equals("FrmLaboratorioNormal.aspx", StringComparison.OrdinalIgnoreCase)
+                    || pagina.Equals("FrmLaboratorioNormal", StringComparison.OrdinalIgnoreCase)) return;
+            }
+        throw new InvalidOperationException("No tiene acceso a configurar laboratorio normal.");
+    }
+
+    public DataSet FunLabNormalMantenimiento(object[] datos)
+    {
+        bool abrio = false;
+        try
+        {
+            if (datos == null || datos.Length != 15)
+                throw new ArgumentException("Se requieren los 15 parámetros del mantenimiento.");
+            ValidarPermisoLaboratorioNormal(Convert.ToInt32(datos[10]));
+            using (SqlCommand cmd = new SqlCommand("dbo.sp_LabNormal_Mantenimiento", Sqlcn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                string[] nombres = {"@Accion","@Ciudad","@Prestador","@Examen","@Relacion","@Nombre","@Detalle",
+                "@PVP","@RED","@Activo","@Usuario","@Terminal","@Direccion","@Telefono","@Email"};
+                SqlDbType[] tipos = {SqlDbType.VarChar,SqlDbType.Int,SqlDbType.Int,SqlDbType.Int,SqlDbType.Int,
+                SqlDbType.VarChar,SqlDbType.VarChar,SqlDbType.Decimal,SqlDbType.Decimal,SqlDbType.Bit,
+                SqlDbType.Int,SqlDbType.VarChar,SqlDbType.VarChar,SqlDbType.VarChar,SqlDbType.VarChar};
+                int[] longitudes = { 25, 0, 0, 0, 0, 500, 1000, 0, 0, 0, 0, 50, 150, 10, 80 };
+                for (int i = 0; i < nombres.Length; i++)
+                {
+                    SqlParameter parametro = cmd.Parameters.Add(nombres[i], tipos[i]);
+                    if (longitudes[i] > 0) parametro.Size = longitudes[i];
+                    if (tipos[i] == SqlDbType.Decimal) { parametro.Precision = 18; parametro.Scale = 2; }
+                    parametro.Value = datos[i] ?? DBNull.Value;
+                }
+                if (Sqlcn.State == ConnectionState.Closed) { Sqlcn.Open(); abrio = true; }
+                DataSet resultado = new DataSet();
+                using (SqlDataAdapter adaptador = new SqlDataAdapter(cmd)) adaptador.Fill(resultado);
+                return resultado;
+            }
+        }
+        finally
+        {
+            if (abrio && Sqlcn.State != ConnectionState.Closed) Sqlcn.Close();
+        }
+    }
+
+
+    public DataSet FunLabNormalSubcategorias(object[] datos)
+    {
+        bool abrio = false;
+        try
+        {
+            if (datos == null || datos.Length != 16)
+                throw new ArgumentException("Se requieren los 16 parámetros del mantenimiento.");
+            ValidarPermisoLaboratorioNormal(Convert.ToInt32(datos[11]));
+            using (SqlCommand cmd = new SqlCommand("dbo.sp_LabNormal_Subcategorias", Sqlcn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                string[] nombres = {"@Accion","@Examen","@Subexamen","@Relacion","@Nombre","@Informacion","@Orden",
+                "@Seleccionable","@Activo","@PVP","@RED","@Usuario","@Terminal","@Ciudad","@Prestador","@Nota"};
+                SqlDbType[] tipos = {SqlDbType.VarChar,SqlDbType.Int,SqlDbType.Int,SqlDbType.Int,SqlDbType.VarChar,
+                SqlDbType.VarChar,SqlDbType.Int,SqlDbType.Bit,SqlDbType.Bit,SqlDbType.Decimal,SqlDbType.Decimal,
+                SqlDbType.Int,SqlDbType.VarChar,SqlDbType.Int,SqlDbType.Int,SqlDbType.VarChar};
+                int[] longitudes = { 25, 0, 0, 0, 300, 1000, 0, 0, 0, 0, 0, 0, 50, 0, 0, 250 };
+                for (int i = 0; i < nombres.Length; i++)
+                {
+                    SqlParameter parametro = cmd.Parameters.Add(nombres[i], tipos[i]);
+                    if (longitudes[i] > 0) parametro.Size = longitudes[i];
+                    if (tipos[i] == SqlDbType.Decimal) { parametro.Precision = 18; parametro.Scale = 2; }
+                    parametro.Value = datos[i] ?? DBNull.Value;
+                }
+                if (Sqlcn.State == ConnectionState.Closed) { Sqlcn.Open(); abrio = true; }
+                DataSet resultado = new DataSet();
+                using (SqlDataAdapter adaptador = new SqlDataAdapter(cmd)) adaptador.Fill(resultado);
+                return resultado;
+            }
+        }
+        finally
+        {
+            if (abrio && Sqlcn.State != ConnectionState.Closed) Sqlcn.Close();
+        }
+    }
+
+    private DataSet EjecutarLabNormalLectura(string sp, SqlParameter[] parametros)
+    {
+        bool abrir = false;
+        try { using (var cmd = new SqlCommand(sp, Sqlcn)) { cmd.CommandType = CommandType.StoredProcedure; cmd.Parameters.AddRange(parametros); if (Sqlcn.State == ConnectionState.Closed) { Sqlcn.Open(); abrir = true; } var ds = new DataSet(); using (var da = new SqlDataAdapter(cmd)) da.Fill(ds); return ds; } }
+        finally { if (abrir && Sqlcn.State != ConnectionState.Closed) Sqlcn.Close(); }
+    }
+    public DataSet FunLabNormalContexto(int usuario, string accion, int ciudad, int prestador, int pree = 0)
+    {
+        if (accion != "ES_LAB") ValidarPermisoLaboratorioNormal(usuario);
+        return EjecutarLabNormalLectura("dbo.sp_LabNormal_Contexto", new[] { new SqlParameter("@Usuario", SqlDbType.Int) { Value = usuario }, new SqlParameter("@Accion", SqlDbType.VarChar, 25) { Value = accion }, new SqlParameter("@Ciudad", SqlDbType.Int) { Value = ciudad }, new SqlParameter("@Prestador", SqlDbType.Int) { Value = prestador }, new SqlParameter("@Pree", SqlDbType.Int) { Value = pree } });
+    }
+    public DataSet FunLabNormalListar(int usuario, int ciudad, int prestador)
+    {
+        if (usuario <= 0) throw new InvalidOperationException("La sesión expiró.");
+        return EjecutarLabNormalLectura("dbo.sp_LabNormal_Listar", new[] { new SqlParameter("@CIUD_COD", SqlDbType.Int) { Value = ciudad }, new SqlParameter("@PRES_COD", SqlDbType.Int) { Value = prestador }, new SqlParameter("@Usuario", SqlDbType.Int) { Value = usuario } });
+    }
 
 
 

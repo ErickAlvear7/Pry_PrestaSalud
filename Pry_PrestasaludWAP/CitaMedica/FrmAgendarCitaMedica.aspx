@@ -715,7 +715,7 @@
                                             <td></td>
                                         </tr>
                                         <tr>
-                                    <%--        <td></td>
+                                            <%--        <td></td>
                                             <td>
                                                 <h5>Sector:</h5>
                                             </td>
@@ -749,7 +749,8 @@
                                             </td>
                                             <td colspan="3">
                                                 <asp:DropDownList ID="ddlEspecialidad" runat="server" CssClass="form-control" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged" TabIndex="11">
-                                                </asp:DropDownList>
+                                                </asp:DropDownList><asp:Button ID="BtnExamenesLabNormal" runat="server" Text="Seleccionar exámenes de laboratorio" OnClick="AbrirLaboratorioNormal" CausesValidation="false" CssClass="btn btn-primary" Visible="false" Style="margin-top: 6px; display:none" />
+
                                             </td>
                                             <td></td>
                                         </tr>
@@ -1206,7 +1207,7 @@
                     CssClass="modalCustom"
                     Style="display: none;">
                     <div class="modalHeader" id="modalHeaderEsp" style="cursor: move;">
-                        Seleccione Especialidades
+                        Seleccione exámenes de laboratorio
                     </div>
                     <div class="modalBody">
                         <%-- <div style="margin-bottom: 10px; font-weight: bold;">
@@ -1226,27 +1227,27 @@
                                         <asp:Panel ID="pnlGrupoExamen" runat="server"
                                             Visible='<%# Eval("GrupoMostrar").ToString().Trim() != "" %>'
                                             Style="font-weight: bold; margin-bottom: 6px;">
-                                            <asp:Label ID="lblGrupoExamen" runat="server" Text='<%# Eval("GrupoMostrar") %>'></asp:Label>
+                                            <asp:Label ID="lblGrupoExamen" runat="server" Text='<%# System.Web.HttpUtility.HtmlEncode(Convert.ToString(Eval("GrupoMostrar"))) %>'></asp:Label><asp:Label ID="lblDetalleGrupoLabNormal" runat="server" Text='<%# System.Web.HttpUtility.HtmlEncode(Convert.ToString(Eval("DetalleGrupo"))) %>' Visible='<%# Convert.ToString(Eval("DetalleGrupo")).Trim() != "" %>' Style="display: block; font-weight: normal; font-style: italic;" />
                                         </asp:Panel>
                                         <div style="display: flex; align-items: flex-start; gap: 8px;">
                                             <asp:CheckBox ID="chkSeleccionar" runat="server" Style="margin-top: 2px;" />
                                             <div style="flex: 1;">
                                                 <asp:Label ID="lblDescripcionExamen" runat="server"
-                                                    Text='<%# Eval("Descripcion") %>'
+                                                    Text='<%# System.Web.HttpUtility.HtmlEncode(Convert.ToString(Eval("Descripcion"))) %>'
                                                     Font-Bold='<%# Eval("Grupo").ToString().Trim() == "" %>'>
-                                                 </asp:Label>
+                                                </asp:Label>
                                                 <asp:Panel ID="pnlDetalleInformativo" runat="server"
                                                     Visible='<%# Eval("DetalleInformativo").ToString().Trim() != "" %>'
                                                     Style="margin-top: 5px; padding-left: 15px; color: #444;">
                                                     <asp:Label ID="lblDetalleInformativo" runat="server"
-                                                        Text='<%# Eval("DetalleInformativo") %>'
+                                                        Text='<%# System.Web.HttpUtility.HtmlEncode(Convert.ToString(Eval("DetalleInformativo"))) %>'
                                                         Font-Italic="true">
                                                     </asp:Label>
                                                 </asp:Panel>
                                             </div>
                                         </div>
                                     </ItemTemplate>
-                                    <ItemStyle VerticalAlign="Top"/>
+                                    <ItemStyle VerticalAlign="Top" />
                                 </asp:TemplateField>
                             </Columns>
                         </asp:GridView>

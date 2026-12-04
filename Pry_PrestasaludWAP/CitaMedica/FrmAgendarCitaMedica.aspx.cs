@@ -255,8 +255,8 @@ namespace Pry_PrestasaludWAP.CitaMedica
                     }
 
                     if (TrFileUpload != null) TrFileUpload.Visible = false;
-                    if (updModalEsp != null) updModalEsp.Visible = false;
-                    if (pnlModalEspecialidades != null) pnlModalEspecialidades.Visible = false;
+                    if (updModalEsp != null) updModalEsp.Visible = true;
+                    if (pnlModalEspecialidades != null) pnlModalEspecialidades.Visible = true;
 
                     if (Request["MensajeRetornado"] != null) SIFunBasicas.Basicas.PresentarMensaje(Page, "::PRESTASALUD::", Request["MensajeRetornado"].ToString());
 
@@ -656,7 +656,7 @@ namespace Pry_PrestasaludWAP.CitaMedica
 
         }
         //CAMBIO 1
-       
+
         private void FunValidarEspeAc()
         {
             try
@@ -2078,6 +2078,7 @@ namespace Pry_PrestasaludWAP.CitaMedica
 
         protected void ddlCiudad_SelectedIndexChanged(object sender, EventArgs e)
         {
+            LimpiarSeleccionLaboratorioNormal();
             FunCascadaCombos(1);
             //FunCascadaCombos(9);
             FunLimpiarCampos();
@@ -2091,6 +2092,7 @@ namespace Pry_PrestasaludWAP.CitaMedica
 
         protected void ddlPrestadora_SelectedIndexChanged(object sender, EventArgs e)
         {
+            LimpiarSeleccionLaboratorioNormal();
             FunLimpiarCampos();
             string prestador = ddlPrestadora.SelectedItem.ToString();
             int codprestador = ddlPrestadora.SelectedIndex;
@@ -2211,6 +2213,7 @@ namespace Pry_PrestasaludWAP.CitaMedica
         protected void ddlEspecialidad_SelectedIndexChanged(object sender, EventArgs e)
         {
 
+            LimpiarSeleccionLaboratorioNormal();
             string codEsp = ddlEspecialidad.SelectedValue.ToString();
 
             Array.Resize(ref objparam, 3);
@@ -2244,6 +2247,12 @@ namespace Pry_PrestasaludWAP.CitaMedica
             }
             FunCascadaCombos(4);
             FunLimpiarCampos();
+            try
+            {
+                BtnExamenesLabNormal.Visible = EsLaboratorioNormal();
+                if (BtnExamenesLabNormal.Visible) AbrirLaboratorioNormal(null, EventArgs.Empty);
+            }
+            catch (Exception ex) { lblerror.Text = System.Web.HttpUtility.HtmlEncode(ex.Message); }
         }
         protected void CalendarioCita_SelectionChanged(object sender, EventArgs e)
         {
@@ -3090,20 +3099,20 @@ namespace Pry_PrestasaludWAP.CitaMedica
                         ? ""
                         : Convert.ToDecimal(valoresNormal["RED"])
                             .ToString("0.00", CultureInfo.InvariantCulture);
-                    string nombreEspecialidadNormal = ddlEspecialidad.SelectedItem.Text.Trim();
-                    string notaNormal = txtObservacion.Text.Trim();
-                    if(notaNormal == "")
-                    {
-                        filagre["Observacion"] = txtObservacion.Text.Trim();
-                       
-                    }
-                    else
-                    {
-                        filagre["Observacion"] = nombreEspecialidadNormal;
+                    //string nombreEspecialidadNormal = ddlEspecialidad.SelectedItem.Text.Trim();
+                    //string notaNormal = txtObservacion.Text.Trim();
+                    //if(notaNormal == "")
+                    //{
+                    //    filagre["Observacion"] = txtObservacion.Text.Trim();
 
-                    }
+                    //}
+                    //else
+                    //{
+                    //    filagre["Observacion"] = nombreEspecialidadNormal;
+
+                    //}
                     //filagre["Observacion"] = nombreEspecialidadNormal + (notaNormal.Length == 0 ? "" : " | " + notaNormal);
-                    //filagre["Observacion"] = txtObservacion.Text.Trim();
+                    filagre["Observacion"] = ObservacionLaboratorioNormal(txtObservacion.Text.Trim());
                     tblagre.Rows.Add(filagre);
                     ViewState["tbCitaMedica"] = tblagre;
                     grdvResumenCita.DataSource = tblagre;
@@ -3790,6 +3799,7 @@ namespace Pry_PrestasaludWAP.CitaMedica
                 throw new InvalidOperationException("Seleccione el prestador y la especialidad.");
             }
 
+            if (EsLaboratorioNormal()) return ValoresSeleccionLaboratorioNormal();
             object[] parametros = { especialidad, prestador };
 
             DataSet datos = new Conexion(2, "").funConsultarSqls("sp_AgendaNormal_ValoresEspecialidad", parametros);
@@ -3813,7 +3823,40 @@ namespace Pry_PrestasaludWAP.CitaMedica
         // Se pueden retirar junto con sus controles/eventos del ASPX cuando se limpie el marcado.
         protected void btnAgregarEspecialidades_Click(object sender, EventArgs e)
         {
-            lblerror.Text = "Seleccione la especialidad en el combo del agendamiento normal.";
+            try
+            {
+                var claves = new System.Collections.Generic.List<string>();
+                foreach (GridViewRow fila in gvEspecialidades.Rows)
+                {
+                    var check = fila.FindControl("chkSeleccionar") as CheckBox;
+                    if (check != null && check.Checked)
+                    {
+                        DataKey k = gvEspecialidades.DataKeys[fila.RowIndex];
+                        claves.Add(Convert.ToString(k.Values["EXAM_CODIGO"]) + ":" + Convert.ToString(k.Values["EXDE_CODIGO"]));
+                    }
+                }
+                ViewState["LabNormalClaves"] = claves.ToArray();
+                ViewState["LabNormalPree"] = ddlEspecialidad.SelectedValue; ViewState["LabNormalPrestador"] = ddlPrestadora.SelectedValue;
+                DataRow valores = ValoresSeleccionLaboratorioNormal();
+                lblerror.Text = "";
+                //lblerror.Text = "Exámenes seleccionados: " + HttpUtility.HtmlEncode(Convert.ToString(valores["Examenes"]));
+                //ScriptManager.RegisterStartupScript(this, GetType(), "CerrarLabNormal", "hideModal('" + pnlModalEspecialidades.ClientID + "');", true);
+                string mensaje = "Exámenes seleccionados:\n\n"
+                + Convert.ToString(valores["Examenes"]);
+
+                string mensajeJs =
+                    new JavaScriptSerializer()
+                        .Serialize(mensaje);
+
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    GetType(),
+                    "ConfirmarLabNormal",
+                    "hideModal('" + pnlModalEspecialidades.ClientID
+                        + "'); alert(" + mensajeJs + ");",
+                    true);
+            }
+            catch (Exception ex) { lblerror.Text = HttpUtility.HtmlEncode(ex.Message); }
         }
 
         protected void BtnCancelarCarta_Click(object sender, EventArgs e) { }
@@ -3824,6 +3867,73 @@ namespace Pry_PrestasaludWAP.CitaMedica
 
 
 
+        private void LimpiarSeleccionLaboratorioNormal()
+        {
+            ViewState.Remove("LabNormalClaves"); ViewState.Remove("LabNormalPree"); ViewState.Remove("LabNormalPrestador");
+            BtnExamenesLabNormal.Visible = false;
+        }
+        private bool EsLaboratorioNormal()
+        {
+            int prestador, pree, usuario;
+            if (!int.TryParse(ddlPrestadora.SelectedValue, out prestador) || prestador <= 0 || !int.TryParse(ddlEspecialidad.SelectedValue, out pree) || pree <= 0) return false;
+            if (!int.TryParse(Convert.ToString(Session["usuCodigo"]), out usuario) || usuario <= 0) throw new InvalidOperationException("La sesión expiró.");
+            DataSet ds = new Conexion(2, "").FunLabNormalContexto(usuario, "ES_LAB", 0, prestador, pree);
+            if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count != 1) throw new InvalidOperationException("No se pudo verificar la especialidad del prestador.");
+            return Convert.ToBoolean(ds.Tables[0].Rows[0]["EsLaboratorio"]);
+        }
+        private DataTable OpcionesLaboratorioNormal()
+        {
+            if (!EsLaboratorioNormal()) throw new InvalidOperationException("Seleccione LABORATORIO en el prestador.");
+            DataSet ds = new Conexion(2, "").FunLabNormalListar(Convert.ToInt32(Session["usuCodigo"]), Convert.ToInt32(ddlCiudad.SelectedValue), Convert.ToInt32(ddlPrestadora.SelectedValue));
+            if (ds == null || ds.Tables.Count == 0) throw new InvalidOperationException("No se pudo consultar el catálogo del laboratorio.");
+            return ds.Tables[0];
+        }
+        protected void AbrirLaboratorioNormal(object sender, EventArgs e)
+        {
+            try
+            {
+                DataTable opciones = OpcionesLaboratorioNormal();
+                if (opciones.Rows.Count == 0) throw new InvalidOperationException("Configure primero los exámenes y tarifas del prestador en Laboratorio normal.");
+                gvEspecialidades.DataSource = opciones; gvEspecialidades.DataBind();
+                var claves = ViewState["LabNormalClaves"] as string[];
+                if (claves != null && Convert.ToString(ViewState["LabNormalPree"]) == ddlEspecialidad.SelectedValue && Convert.ToString(ViewState["LabNormalPrestador"]) == ddlPrestadora.SelectedValue)
+                    foreach (GridViewRow fila in gvEspecialidades.Rows)
+                    {
+                        string key = Convert.ToString(gvEspecialidades.DataKeys[fila.RowIndex].Values["EXAM_CODIGO"]) + ":" + Convert.ToString(gvEspecialidades.DataKeys[fila.RowIndex].Values["EXDE_CODIGO"]);
+                        var check = fila.FindControl("chkSeleccionar") as CheckBox; if (check != null) check.Checked = Array.IndexOf(claves, key) >= 0;
+                    }
+                updModalEsp.Update();
+                ScriptManager.RegisterStartupScript(this, GetType(), "AbrirLabNormal", "showModal('" + pnlModalEspecialidades.ClientID + "');", true);
+            }
+            catch (Exception ex) { lblerror.Text = System.Web.HttpUtility.HtmlEncode(ex.Message); }
+        }
+        private DataRow ValoresSeleccionLaboratorioNormal()
+        {
+            var claves = ViewState["LabNormalClaves"] as string[];
+            if (claves == null || claves.Length == 0 || Convert.ToString(ViewState["LabNormalPree"]) != ddlEspecialidad.SelectedValue || Convert.ToString(ViewState["LabNormalPrestador"]) != ddlPrestadora.SelectedValue)
+                throw new InvalidOperationException("Seleccione los exámenes de laboratorio para este prestador antes de agendar.");
+            DataTable opciones = OpcionesLaboratorioNormal(); decimal pvp = 0m, red = 0m; var nombres = new System.Collections.Generic.List<string>();
+            var pendientes = new System.Collections.Generic.HashSet<string>(claves);
+            foreach (DataRow fila in opciones.Rows)
+            {
+                string key = Convert.ToString(fila["EXAM_CODIGO"]) + ":" + Convert.ToString(fila["EXDE_CODIGO"]);
+                if (!pendientes.Remove(key)) continue;
+                if (fila["PVP"] == DBNull.Value || fila["Red"] == DBNull.Value) throw new InvalidOperationException("Configure PVP y RED del examen: " + Convert.ToString(fila["Descripcion"]));
+                decimal a = Convert.ToDecimal(fila["PVP"]), b = Convert.ToDecimal(fila["Red"]); if (a < 0 || b < 0) throw new InvalidOperationException("Los precios no pueden ser negativos.");
+                pvp += a; red += b; nombres.Add((Convert.ToString(fila["Grupo"]) == "" ? "" : Convert.ToString(fila["Grupo"]) + " / ") + Convert.ToString(fila["Descripcion"]));
+            }
+            if (pendientes.Count > 0) throw new InvalidOperationException("Cambió el catálogo del prestador. Vuelva a seleccionar los exámenes.");
+            var resultado = new DataTable(); resultado.Columns.Add("PVP", typeof(decimal)); resultado.Columns.Add("RED", typeof(decimal)); resultado.Columns.Add("Examenes", typeof(string));
+            resultado.Rows.Add(pvp, red, string.Join("; ", nombres.ToArray())); return resultado.Rows[0];
+        }
+        private string ObservacionLaboratorioNormal(string observacion)
+        {
+            if (!EsLaboratorioNormal()) return observacion;
+            DataRow valores = ValoresSeleccionLaboratorioNormal(); string texto = "Exámenes: " + Convert.ToString(valores["Examenes"]);
+            string completo = observacion == "" ? texto : observacion + " | " + texto;
+            if (completo.Length > 250) throw new InvalidOperationException("Los exámenes y la observación superan 250 caracteres. Reduzca la selección o el texto antes de agendar.");
+            return completo;
+        }
         #endregion
     }
 }

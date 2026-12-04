@@ -378,6 +378,13 @@
     <Compile Include="CitaMedica\FrmDetalleCitaMedica.aspx.designer.cs">
       <DependentUpon>FrmDetalleCitaMedica.aspx</DependentUpon>
     </Compile>
+    <Compile Include="CitaMedica\FrmLaboratorioNormal.aspx.cs">
+      <DependentUpon>FrmLaboratorioNormal.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="CitaMedica\FrmLaboratorioNormal.aspx.designer.cs">
+      <DependentUpon>FrmLaboratorioNormal.aspx</DependentUpon>
+    </Compile>
     <Compile Include="CitaMedica\FrmMenuCitaMedica.aspx.cs">
       <DependentUpon>FrmMenuCitaMedica.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -1605,6 +1612,7 @@
     <Content Include="CitaMedica\FrmDatosMedicoHorarios.aspx" />
     <Content Include="CitaMedica\FrmDatosPrestadora.aspx" />
     <Content Include="CitaMedica\FrmDetalleCitaMedica.aspx" />
+    <Content Include="CitaMedica\FrmLaboratorioNormal.aspx" />
     <Content Include="CitaMedica\FrmMenuCitaMedica.aspx" />
     <Content Include="CitaMedica\FrmNuevaCitaMedica.aspx" />
     <Content Include="CitaMedica\FrmPrincipalCitaMedica.aspx" />
